@@ -105,28 +105,29 @@
   }
 
   /* ---------------- 스테퍼 ---------------- */
-  function bindStepper(minusId, plusId, outId, key, min, max) {
-    function paint() {
-      $(outId).textContent = state[key] + '명';
-      $(minusId).disabled = state[key] <= min;
-      $(plusId).disabled = state[key] >= max();
-    }
-    $(minusId).addEventListener('click', function () {
-      state[key] = Math.max(min, state[key] - 1);
-      if (key === 'family' && state.kids > Math.max(0, state.family - 1)) state.kids = Math.max(0, state.family - 1);
-      paintKids(); paint(); render();
-    });
-    $(plusId).addEventListener('click', function () {
-      state[key] = Math.min(max(), state[key] + 1);
-      paint(); render();
-    });
-    return paint;
-  }
-  var paintFamily, paintKids;
-  function paintKids() {
+  function syncSteppers() {
+    $('familyOut').textContent = state.family + '명';
+    $('familyMinus').disabled = state.family <= 1;
+    $('familyPlus').disabled = state.family >= 11;
     $('kidsOut').textContent = state.kids + '명';
     $('kidsMinus').disabled = state.kids <= 0;
     $('kidsPlus').disabled = state.kids >= Math.max(0, state.family - 1);
+  }
+
+  function bindStepper(minusId, plusId, key, min, maxFn, clampKids) {
+    $(minusId).addEventListener('click', function () {
+      state[key] = Math.max(min, state[key] - 1);
+      if (clampKids && state.kids > Math.max(0, state.family - 1)) {
+        state.kids = Math.max(0, state.family - 1);
+      }
+      syncSteppers();
+      render();
+    });
+    $(plusId).addEventListener('click', function () {
+      state[key] = Math.min(maxFn(), state[key] + 1);
+      syncSteppers();
+      render();
+    });
   }
 
   /* ---------------- 렌더 ---------------- */
@@ -143,6 +144,7 @@
   }
 
   function render() {
+    syncSteppers();
     var r = SC.calc(currentOpts());
 
     $('netMonthly').textContent = won(r.net);
@@ -337,9 +339,9 @@
     bindNumberInput($('amount'), 'amount', render);
     bindNumberInput($('nontaxable'), 'nontaxable', render);
 
-    paintFamily = bindStepper('familyMinus', 'familyPlus', 'familyOut', 'family', 1, function () { return 11; });
-    paintKids = bindStepper('kidsMinus', 'kidsPlus', 'kidsOut', 'kids', 0, function () { return Math.max(0, state.family - 1); });
-    paintFamily(); paintKids();
+    bindStepper('familyMinus', 'familyPlus', 'family', 1, function () { return 11; }, true);
+    bindStepper('kidsMinus', 'kidsPlus', 'kids', 0, function () { return Math.max(0, state.family - 1); }, false);
+    syncSteppers();
 
     Array.prototype.forEach.call(document.querySelectorAll('input[name="inputMode"]'), function (el) {
       el.addEventListener('change', function () { if (el.checked) setMode(el.value, true); });
