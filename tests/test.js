@@ -1,4 +1,4 @@
-var S = require('./assets/calc.js');
+var S = require('../assets/calc.js');
 function f(n){ return Number(n).toLocaleString('en-US'); }
 var cases = [
   [30000000, 223490, 29160, 2244440],
