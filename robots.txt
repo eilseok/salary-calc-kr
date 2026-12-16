@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eilseok.github.io/salary-calc-kr/sitemap.xml
