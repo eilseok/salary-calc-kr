@@ -507,3 +507,11 @@ section.block > p.lead { color: var(--muted); font-size: 14.5px; margin: 0 0 20p
   .stepper button { width: 42px; height: 42px; }
   .stepper output { height: 42px; min-width: 52px; }
 }
+
+
+/* 좁은 화면: 공제 내역 표는 '기준' 열을 숨겨 3열로 보여 준다 */
+@media (max-width: 560px) {
+  #detail .data-table th:nth-child(4),
+  #detail .data-table td:nth-child(4) { display: none; }
+  #detail .data-table th, #detail .data-table td { padding: 8px 5px; }
+}
