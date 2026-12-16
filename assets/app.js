@@ -12,6 +12,11 @@
   function wonUnit(n) { return won(n) + '원'; }
   function digits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
   function pct(x) { return (Math.round(x * 1000) / 10).toFixed(1) + '%'; }
+  function manLabel(n) {
+    if (!n) return '0';
+    if (n >= 100000000 && n % 100000000 === 0) return (n / 100000000) + '억';
+    return won(n / 10000) + '만';
+  }
 
   var state = {
     mode: 'annual',
@@ -48,7 +53,7 @@
       var annual = Number(b.getAttribute('data-value'));
       var v = isMonthly ? Math.round(annual / 12 / 10000) * 10000 : annual;
       b.setAttribute('data-set', v);
-      b.textContent = won(v / 10000) + '만';
+      b.textContent = manLabel(v);
     });
   }
 
@@ -181,7 +186,7 @@
       ? (state.severance === 'included' ? '연봉 ÷ 13' : '연봉 ÷ 12')
       : '입력한 월급';
     var rows = [
-      ['세전 월급여', r.monthlyGross, divTxt],
+      ['세전 월급여', r.monthlyGross, divTxt, r.annualSalary],
       ['비과세액 (식대 등)', r.nontaxable, r.nontaxable > 0 ? '입력값 · 월 20만 원까지 식대 비과세' : '없음'],
       ['과세 급여 (보수월액)', r.taxable, '세전 월급 − 비과세'],
       ['국민연금', r.np, '기준소득월액 ' + won(r.npBase) + '원 × 4.75%'],
@@ -191,8 +196,9 @@
       ['4대보험 소계', r.insuranceTotal, '근로자 부담 합계']
     ];
     var html = rows.map(function (row) {
+      var year = row.length > 3 ? row[3] : row[1] * 12;
       return '<tr><th scope="row" style="text-align:left;font-weight:600">' + row[0] +
-        '</th><td>' + wonUnit(row[1]) + '</td><td>' + wonUnit(row[1] * 12) +
+        '</th><td>' + wonUnit(row[1]) + '</td><td>' + wonUnit(year) +
         '</td><td class="rate" style="text-align:left">' + row[2] + '</td></tr>';
     }).join('');
     html += '<tr class="total"><th scope="row" style="text-align:left">소득세 (간이세액표)</th><td>' + wonUnit(r.incomeTax) +
@@ -204,7 +210,7 @@
     html += '<tr class="total"><th scope="row" style="text-align:left">실수령액</th><td class="num-strong">' + wonUnit(r.net) +
       '</td><td class="num-strong">' + wonUnit(r.netAnnual) + '</td><td class="rate" style="text-align:left">세전 월급 − 공제 합계</td></tr>';
     $('detailBody').innerHTML = html;
-    $('detailCap').textContent = '2026년 요율 · 부양가족 ' + r.family + '명 · 자녀 ' + r.kids + '명 · 비과세 ' + won(r.nontaxable) + '원 기준';
+    $('detailCap').textContent = '2026년 요율 · 부양가족 ' + r.family + '명 · 자녀 ' + r.kids + '명 · 비과세 ' + manLabel(r.nontaxable) + '원 기준';
 
     renderBands(r);
   }
@@ -223,7 +229,7 @@
 
     $('bandBody').innerHTML = bands.map(function (b, i) {
       var active = i === bestIdx && gapOk(b, target) ? ' class="is-active"' : '';
-      return '<tr' + active + '><th scope="row" style="text-align:left;font-weight:600">' + won(b.annual / 10000) + '만원</th>' +
+      return '<tr' + active + '><th scope="row" style="text-align:left;font-weight:600">' + manLabel(b.annual) + '원</th>' +
         '<td>' + won(b.monthlyGross) + '</td>' +
         '<td>' + won(b.insuranceTotal) + '</td>' +
         '<td>' + won(b.taxTotal) + '</td>' +
@@ -233,7 +239,7 @@
     }).join('');
 
     function gapOk(b, t) { return Math.abs(b.annual - t) <= 2500000; }
-    $('bandCap').textContent = '비과세 ' + won(state.nontaxable) + '원 · 부양가족 ' + state.family + '명 · 자녀 ' +
+    $('bandCap').textContent = '비과세 ' + manLabel(state.nontaxable) + ' · 부양가족 ' + state.family + '명 · 자녀 ' +
       state.kids + '명 · 퇴직금 ' + (state.severance === 'included' ? '포함(÷13)' : '별도') + ' 기준 (단위: 원)';
   }
 
